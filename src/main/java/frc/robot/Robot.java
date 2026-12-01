@@ -4,28 +4,66 @@
 
 package frc.robot;
 
-import edu.wpi.first.wpilibj.TimedRobot;
+//This import is just not working for no reason fix later
+import static frc.robot.constants.MiscConstants.*;
+import static frc.robot.constants.SwerveConstants.*;
+
+import org.littletonrobotics.junction.LoggedPowerDistribution;
+import org.littletonrobotics.junction.LoggedRobot;
+import org.littletonrobotics.junction.Logger;
+import org.littletonrobotics.junction.networktables.NT4Publisher;
+import org.littletonrobotics.junction.wpilog.WPILOGWriter;
+import org.littletonrobotics.urcl.URCL;
+
+import com.pathplanner.lib.commands.FollowPathCommand;
+import com.reduxrobotics.canand.CanandEventLoop;
+
+import edu.wpi.first.net.WebServer;
+import edu.wpi.first.wpilibj.Filesystem;
+import edu.wpi.first.wpilibj.PowerDistribution.ModuleType;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+
+
 
 /**
  * The methods in this class are called automatically corresponding to each mode, as described in
  * the TimedRobot documentation. If you change the name of this class or the package after creating
  * this project, you must also update the Main.java file in the project.
  */
-public class Robot extends TimedRobot {
+public class Robot extends LoggedRobot {
   private Command m_autonomousCommand;
 
-  private final RobotContainer m_robotContainer;
+  private final RobotContainer robotContainer;
 
   /**
    * This function is run when the robot is first started up and should be used for any
    * initialization code.
    */
   public Robot() {
+    CanandEventLoop.getInstance();
+    Logger.recordMetadata("ProjectName", "2026Robot");
+    if (isReal()) {
+      Logger.addDataReceiver(new WPILOGWriter()); // Log to a USB stick ("/U/logs")
+    }
+    Logger.addDataReceiver(new NT4Publisher()); // Publish data to NetworkTables
+
+    //code changed b/c imports not working correct
+    LoggedPowerDistribution.getInstance(1, ModuleType.kRev);
+    Logger.registerURCL(URCL.startExternal());
+    Logger.start();
     // Instantiate our RobotContainer.  This will perform all our button bindings, and put our
     // autonomous chooser on the dashboard.
-    m_robotContainer = new RobotContainer();
+    
+    robotContainer = new RobotContainer();
+  }
+
+  @Override
+  public void robotInit() {
+    CommandScheduler.getInstance().schedule(FollowPathCommand.warmupCommand());
+    // Pathfinding.setPathfinder(new LocalADStar());
+    // PathfindingCommand.warmupCommand().schedule();
+    WebServer.start(5800, Filesystem.getDeployDirectory().getPath());
   }
 
   /**
@@ -37,11 +75,9 @@ public class Robot extends TimedRobot {
    */
   @Override
   public void robotPeriodic() {
-    // Runs the Scheduler.  This is responsible for polling buttons, adding newly-scheduled
-    // commands, running already-scheduled commands, removing finished or interrupted commands,
-    // and running subsystem periodic() methods.  This must be called from the robot's periodic
-    // block in order for anything in the Command-based framework to work.
+
     CommandScheduler.getInstance().run();
+    robotContainer.configureBindings();
   }
 
   /** This function is called once each time the robot enters Disabled mode. */
@@ -54,7 +90,7 @@ public class Robot extends TimedRobot {
   /** This autonomous runs the autonomous command selected by your {@link RobotContainer} class. */
   @Override
   public void autonomousInit() {
-    m_autonomousCommand = m_robotContainer.getAutonomousCommand();
+    m_autonomousCommand = robotContainer.getAutonomousCommand();
 
     // schedule the autonomous command (example)
     if (m_autonomousCommand != null) {
@@ -97,5 +133,7 @@ public class Robot extends TimedRobot {
 
   /** This function is called periodically whilst in simulation. */
   @Override
-  public void simulationPeriodic() {}
+  public void simulationPeriodic() {
+    // robotContainer.fuelSim.updateSim();
+  }
 }
