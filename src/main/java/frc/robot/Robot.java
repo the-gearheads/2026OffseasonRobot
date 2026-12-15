@@ -5,8 +5,7 @@
 package frc.robot;
 
 //This import is just not working for no reason fix later
-import static frc.robot.constants.MiscConstants.*;
-import static frc.robot.constants.SwerveConstants.*;
+//import frc.robot.constants.MiscConstants;
 
 import org.littletonrobotics.junction.LoggedPowerDistribution;
 import org.littletonrobotics.junction.LoggedRobot;
