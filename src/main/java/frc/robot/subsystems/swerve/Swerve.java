@@ -47,12 +47,12 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Robot;
 import frc.robot.subsystems.swerve.gyro.Gyro;
 import frc.robot.subsystems.swerve.gyro.GyroRedux;
-import frc.robot.subsystems.swerve.gyro.GyroSim;
-import frc.robot.subsystems.vision.Vision;
+//import frc.robot.subsystems.swerve.gyro.GyroSim;
+//import frc.robot.subsystems.vision.Vision;
 
 public class Swerve extends SubsystemBase {
 
-  public Vision vision;
+  //public Vision vision;
   
   static final Lock odometryLock = new ReentrantLock();
   SwerveDriveKinematics kinematics = new SwerveDriveKinematics(WHEEL_POSITIONS);
@@ -83,9 +83,9 @@ public class Swerve extends SubsystemBase {
   public Swerve() {
     // SmartDashboard.putNumber("Swerve/HeadingPID/P", headingController.getP());
     // SmartDashboard.putNumber("Swerve/HeadingPID/D", headingController.getD());
-    this.vision = new Vision(this);
+    //this.vision = new Vision(this);
     if (Robot.isSimulation()) {
-      gyro = new GyroSim();
+     // gyro = new GyroSim();
     } else {
       gyro = new GyroRedux();
     };
@@ -167,10 +167,10 @@ public class Swerve extends SubsystemBase {
   @Override
   public void simulationPeriodic() {
     double rotationSpeed = getRobotRelativeSpeeds().omegaRadiansPerSecond;
-    if(gyro instanceof GyroSim) {
-      ((GyroSim) gyro).setVelocityYaw(rotationSpeed);
-      ((GyroSim) gyro).setYaw(gyro.getRotation2d().getRadians() + rotationSpeed * 0.02);
-    }
+    //if(gyro instanceof GyroSim) {
+    //  ((GyroSim) gyro).setVelocityYaw(rotationSpeed);
+    //  ((GyroSim) gyro).setYaw(gyro.getRotation2d().getRadians() + rotationSpeed * 0.02);
+   // }
     // aligner.execute();
   }
 
@@ -453,7 +453,7 @@ public Command driveToPose(Pose2d pose, boolean waitForStop, double distToleranc
       setPose(new Pose2d());
     }
 
-    vision.feedPoseEstimator(multitagPoseEstimator);
+    //vision.feedPoseEstimator(multitagPoseEstimator);
     field.setRobotPose(getPose());
 
     // calculate twist3d

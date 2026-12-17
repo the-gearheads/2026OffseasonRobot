@@ -32,13 +32,13 @@ public class Controllers {
 
   public static void updateActiveControllerInstance() {
     boolean foundDriveController = false;
-    String joyName;
+    //String joyName;
 
     driverController = new DriverController(-1);
 
     for (int port = 0; port < MAX_DRIVER_STATION_PORTS; port++) {
       if (DriverStation.isJoystickConnected(port)) {
-        joyName = DriverStation.getJoystickName(port);
+        //joyName = DriverStation.getJoystickName(port);
         // No filtering for now, just use the first
         if (!foundDriveController) {
           foundDriveController = true;
